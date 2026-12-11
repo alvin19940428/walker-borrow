@@ -1,0 +1,828 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>助行器借還登記（手機版）</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #eef3f2;
+        --surface: #ffffff;
+        --surface-2: #f4f8f7;
+        --ink: #16302c;
+        --muted: #5b726d;
+        --line: #d5e2df;
+        --primary: #0b7a6e;
+        --primary-ink: #ffffff;
+        --primary-soft: #e0f2ef;
+        --warn-bg: #fdf3e0;
+        --warn-line: #ecc987;
+        --warn-ink: #7a5410;
+        --danger: #b3261e;
+        --danger-soft: #fdecea;
+        --ok-bg: #e6f4ea;
+        --ok-ink: #1e6b34;
+        --radius: 14px;
+        --shadow: 0 1px 3px rgba(18, 52, 47, .08);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0e1715;
+          --surface: #182320;
+          --surface-2: #1e2c28;
+          --ink: #e6f0ed;
+          --muted: #9db5af;
+          --line: #2c403b;
+          --primary: #2bb3a3;
+          --primary-ink: #06231f;
+          --primary-soft: #173b35;
+          --warn-bg: #3a2f16;
+          --warn-line: #7a6428;
+          --warn-ink: #f0d49a;
+          --danger: #f2b8b5;
+          --danger-soft: #40201e;
+          --ok-bg: #17351f;
+          --ok-ink: #a7dcb2;
+          --shadow: none;
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", system-ui, sans-serif;
+        font-size: 17px;
+        line-height: 1.55;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      button, input, select { font: inherit; color: inherit; }
+      button { cursor: pointer; }
+      button:disabled { cursor: not-allowed; opacity: .55; }
+
+      .wrap { max-width: 640px; margin: 0 auto; padding: 0 14px 40px; }
+
+      /* ---------- 分頁 ---------- */
+      .tabs {
+        position: sticky; top: 0; z-index: 20;
+        display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+        padding: 12px 0 10px;
+        background: var(--bg);
+      }
+      .tab {
+        min-height: 52px; padding: 6px 2px;
+        border: 1.5px solid var(--line); border-radius: 12px;
+        background: var(--surface); color: var(--muted);
+        font-size: 16px; font-weight: 700;
+        display: flex; align-items: center; justify-content: center; gap: 5px;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .tab[aria-selected="true"] {
+        background: var(--primary); border-color: var(--primary); color: var(--primary-ink);
+      }
+      .badge {
+        min-width: 24px; height: 24px; padding: 0 6px;
+        border-radius: 999px; background: var(--danger); color: #fff;
+        font-size: 14px; font-weight: 800; line-height: 24px; text-align: center;
+      }
+      @media (prefers-color-scheme: dark) { .badge { color: #2b0d0b; background: #f2b8b5; } }
+      .tab[aria-selected="true"] .badge { background: var(--primary-ink); color: var(--primary); }
+      .badge[hidden] { display: none; }
+
+      /* ---------- 狀態列 / 提示 ---------- */
+      .statusbar {
+        display: flex; align-items: center; gap: 10px;
+        margin: 2px 0 14px; font-size: 15px; color: var(--muted);
+      }
+      .statusbar .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--muted); flex: none; }
+      .statusbar.ok .dot { background: #2e9e4f; }
+      .statusbar.bad .dot { background: #d97706; }
+      .statusbar .grow { flex: 1; min-width: 0; }
+      .refresh-btn {
+        min-height: 40px; padding: 6px 14px; flex: none;
+        border: 1.5px solid var(--line); border-radius: 999px;
+        background: var(--surface); font-size: 15px; font-weight: 700; color: var(--primary);
+      }
+      .banner {
+        border: 1.5px solid var(--warn-line); background: var(--warn-bg); color: var(--warn-ink);
+        border-radius: var(--radius); padding: 14px 16px; margin-bottom: 16px;
+      }
+      .banner strong { display: block; font-size: 18px; margin-bottom: 2px; }
+      .banner p { margin: 0; font-size: 15.5px; }
+      .banner .refresh-btn { margin-top: 10px; border-color: var(--warn-line); color: var(--warn-ink); background: transparent; }
+      .banner[hidden] { display: none; }
+
+      .toast {
+        border-radius: var(--radius); padding: 13px 16px; margin-bottom: 16px;
+        font-weight: 700; font-size: 16.5px;
+      }
+      .toast.ok { background: var(--ok-bg); color: var(--ok-ink); }
+      .toast.err { background: var(--danger-soft); color: var(--danger); }
+      .toast[hidden] { display: none; }
+
+      .loading { text-align: center; color: var(--muted); padding: 56px 0; font-size: 18px; }
+      .spinner {
+        width: 38px; height: 38px; margin: 0 auto 14px;
+        border: 4px solid var(--line); border-top-color: var(--primary);
+        border-radius: 50%; animation: spin .8s linear infinite;
+      }
+      @keyframes spin { to { transform: rotate(360deg); } }
+      @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
+
+      /* ---------- 表單 ---------- */
+      .card {
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: var(--radius); box-shadow: var(--shadow);
+        padding: 18px 16px;
+      }
+      .field { margin-bottom: 16px; }
+      .field:last-of-type { margin-bottom: 0; }
+      label { display: block; font-weight: 700; font-size: 16.5px; margin-bottom: 6px; }
+      .hint { font-size: 14.5px; color: var(--muted); margin-top: 5px; }
+      input[type="text"], input[type="tel"], select {
+        width: 100%; min-height: 54px; padding: 10px 14px;
+        border: 1.5px solid var(--line); border-radius: 12px;
+        background: var(--surface-2); font-size: 18px;
+        appearance: none; -webkit-appearance: none;
+      }
+      select {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10' viewBox='0 0 16 10'%3E%3Cpath d='M1 1l7 7 7-7' fill='none' stroke='%235b726d' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E");
+        background-repeat: no-repeat; background-position: right 14px center;
+        padding-right: 42px;
+      }
+      input:focus, select:focus { outline: 2.5px solid var(--primary); outline-offset: 1px; border-color: var(--primary); }
+      input.invalid, select.invalid { border-color: var(--danger); outline-color: var(--danger); }
+      .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      @media (max-width: 400px) { .row2 { grid-template-columns: 1fr; } }
+      .primary-btn {
+        width: 100%; min-height: 58px; margin-top: 20px;
+        border: none; border-radius: 14px;
+        background: var(--primary); color: var(--primary-ink);
+        font-size: 19px; font-weight: 800; letter-spacing: .04em;
+      }
+      .form-error {
+        background: var(--danger-soft); color: var(--danger);
+        border-radius: 12px; padding: 12px 14px; margin-top: 16px; font-weight: 700;
+      }
+      .form-error[hidden] { display: none; }
+
+      /* ---------- 清單 ---------- */
+      .search { margin-bottom: 14px; }
+      .loan {
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: var(--radius); box-shadow: var(--shadow);
+        padding: 15px 16px; margin-bottom: 12px;
+      }
+      .loan.just-added { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary-soft); }
+      .loan-top { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+      .loan-number { font-size: 26px; font-weight: 900; letter-spacing: .02em; word-break: break-all; }
+      .chip {
+        background: var(--primary-soft); color: var(--primary);
+        border-radius: 999px; padding: 2px 12px; font-size: 15px; font-weight: 800;
+      }
+      .loan-meta { margin-top: 7px; font-size: 16px; }
+      .loan-meta .muted { color: var(--muted); }
+      .loan-time { margin-top: 3px; font-size: 15px; color: var(--muted); }
+      .phone-link {
+        display: inline-flex; align-items: center; gap: 6px;
+        min-height: 40px; padding: 4px 4px; margin-left: -4px;
+        color: var(--primary); font-weight: 800; text-decoration: none; font-size: 17px;
+      }
+      .return-btn {
+        width: 100%; min-height: 52px; margin-top: 12px;
+        border: 1.5px solid var(--primary); border-radius: 12px;
+        background: var(--primary-soft); color: var(--primary);
+        font-size: 17.5px; font-weight: 800;
+      }
+      .confirm-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+      .confirm-yes {
+        min-height: 52px; border: none; border-radius: 12px;
+        background: var(--primary); color: var(--primary-ink);
+        font-size: 17.5px; font-weight: 800;
+      }
+      .confirm-no {
+        min-height: 52px; border: 1.5px solid var(--line); border-radius: 12px;
+        background: var(--surface); color: var(--muted);
+        font-size: 17.5px; font-weight: 700;
+      }
+      .empty { text-align: center; color: var(--muted); padding: 48px 16px; font-size: 17px; }
+      .empty .big { font-size: 20px; font-weight: 800; color: var(--ink); display: block; margin-bottom: 4px; }
+      .count-line { color: var(--muted); font-size: 15px; margin: 0 2px 12px; }
+
+      /* ---------- 醫師名單 ---------- */
+      .doctor-row {
+        display: flex; align-items: center; gap: 10px;
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: var(--radius); box-shadow: var(--shadow);
+        padding: 12px 14px; margin-bottom: 10px;
+      }
+      .doctor-name { font-size: 19px; font-weight: 800; flex: 1; min-width: 0; word-break: break-all; }
+      .doctor-sub { font-size: 14.5px; color: var(--muted); font-weight: 400; }
+      .remove-btn {
+        min-height: 44px; padding: 6px 16px; flex: none;
+        border: 1.5px solid var(--line); border-radius: 999px;
+        background: var(--surface); color: var(--danger); font-weight: 700; font-size: 15.5px;
+      }
+      .doctor-confirm { width: 100%; }
+      .doctor-confirm p { margin: 0 0 10px; font-size: 16px; }
+      .add-doctor { display: flex; gap: 10px; margin-top: 18px; }
+      .add-doctor input { flex: 1; min-width: 0; }
+      .add-btn {
+        min-height: 54px; padding: 0 22px; flex: none;
+        border: none; border-radius: 12px;
+        background: var(--primary); color: var(--primary-ink);
+        font-size: 17px; font-weight: 800;
+      }
+      .section-note { color: var(--muted); font-size: 15px; margin: 14px 2px 0; }
+
+      [hidden] { display: none !important; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <nav class="tabs" role="tablist" aria-label="功能分頁">
+        <button class="tab" role="tab" id="tab-borrow" aria-selected="true" data-tab="borrow">登記借出</button>
+        <button class="tab" role="tab" id="tab-active" aria-selected="false" data-tab="active">借出中<span class="badge" id="active-badge" hidden>0</span></button>
+        <button class="tab" role="tab" id="tab-returned" aria-selected="false" data-tab="returned">已歸還</button>
+        <button class="tab" role="tab" id="tab-doctors" aria-selected="false" data-tab="doctors">醫師名單</button>
+      </nav>
+
+      <div class="statusbar" id="statusbar">
+        <span class="dot" aria-hidden="true"></span>
+        <span class="grow" id="status-text">載入中…</span>
+        <button class="refresh-btn" id="refresh-btn" type="button">重新整理</button>
+      </div>
+
+      <div class="banner" id="banner" hidden>
+        <strong id="banner-title">尚未連接資料庫</strong>
+        <p id="banner-text"></p>
+        <button class="refresh-btn" id="banner-retry" type="button">重新連線</button>
+      </div>
+
+      <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+      <div class="loading" id="loading">
+        <div class="spinner" aria-hidden="true"></div>
+        載入借還紀錄中…
+      </div>
+
+      <main id="content" hidden>
+        <!-- 登記借出 -->
+        <section id="panel-borrow" role="tabpanel" aria-labelledby="tab-borrow">
+          <form class="card" id="borrow-form" novalidate>
+            <div class="field">
+              <label for="f-doctor">主治醫師</label>
+              <select id="f-doctor" required></select>
+            </div>
+            <div class="field">
+              <label for="f-number">助行器編號</label>
+              <input type="text" id="f-number" autocomplete="off" autocapitalize="characters" required />
+              <div class="hint">照助行器上寫的編號填寫。</div>
+            </div>
+            <div class="field">
+              <label for="f-patient">病人姓名</label>
+              <input type="text" id="f-patient" autocomplete="off" required />
+              <div class="hint">送出後只保存隱匿形式（王○明），不保存完整姓名。</div>
+            </div>
+            <div class="row2">
+              <div class="field">
+                <label for="f-borrower">借用人姓名</label>
+                <input type="text" id="f-borrower" autocomplete="off" required />
+              </div>
+              <div class="field">
+                <label for="f-relation">稱謂</label>
+                <select id="f-relation" required>
+                  <option value="">請選擇</option>
+                  <option>本人</option>
+                  <option>配偶</option>
+                  <option>兒子</option>
+                  <option>女兒</option>
+                  <option>父親</option>
+                  <option>母親</option>
+                  <option>兄弟姊妹</option>
+                  <option>看護</option>
+                  <option>其他</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="f-phone">聯絡電話</label>
+              <input type="tel" id="f-phone" autocomplete="off" inputmode="tel" required />
+            </div>
+            <div class="form-error" id="form-error" role="alert" hidden></div>
+            <button class="primary-btn" id="borrow-submit" type="submit">登記借出</button>
+          </form>
+        </section>
+
+        <!-- 借出中 -->
+        <section id="panel-active" role="tabpanel" aria-labelledby="tab-active" hidden>
+          <div class="search">
+            <input type="text" id="search-active" autocomplete="off" aria-label="搜尋借出中" placeholder="搜尋編號、醫師、姓名、電話" />
+          </div>
+          <p class="count-line" id="active-count"></p>
+          <div id="active-list"></div>
+        </section>
+
+        <!-- 已歸還 -->
+        <section id="panel-returned" role="tabpanel" aria-labelledby="tab-returned" hidden>
+          <div class="search">
+            <input type="text" id="search-returned" autocomplete="off" aria-label="搜尋已歸還" placeholder="搜尋編號、醫師、姓名、電話" />
+          </div>
+          <p class="count-line" id="returned-count"></p>
+          <div id="returned-list"></div>
+        </section>
+
+        <!-- 醫師名單 -->
+        <section id="panel-doctors" role="tabpanel" aria-labelledby="tab-doctors" hidden>
+          <div id="doctor-list"></div>
+          <form class="add-doctor" id="add-doctor-form">
+            <input type="text" id="new-doctor" autocomplete="off" aria-label="新醫師姓名" />
+            <button class="add-btn" id="add-doctor-btn" type="submit">新增醫師</button>
+          </form>
+          <p class="section-note">移除醫師後，新登記的下拉選單就不會再出現這位醫師；已經登記的借還紀錄不受影響。</p>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      // ============================================================
+      // Google Apps Script 網頁應用程式的網址（部署後把網址貼在這裡）
+      // ============================================================
+      var API_URL = "https://script.google.com/macros/s/AKfycbxdTwxRbelGO-k-au4rc8DRop8q2PTRcNiB6yltvjGkpVsm9hPX-Z5Kx0iyoHgG5Hg/exec";
+
+      var DEFAULT_DOCTORS = ["陳威明", "陳正豐", "蔡尚聞"];
+
+      var state = { doctors: DEFAULT_DOCTORS.slice(), loans: [] };
+      var connected = false;   // 是否已成功連上試算表
+      var busy = false;        // 寫入中，避免重複送出
+      var currentTab = "borrow";
+      var confirmReturnId = null;   // 正在確認歸還的紀錄 id
+      var confirmRemoveDoctor = null;
+      var justAddedKey = null;      // 剛登記成功的那筆，用來在清單中標示
+
+      var $ = function (id) { return document.getElementById(id); };
+
+      function isConfigured() {
+        return API_URL && API_URL.indexOf("PASTE_") !== 0 && /^https?:\/\//.test(API_URL);
+      }
+
+      /* ---------------- API ---------------- */
+
+      function apiFetch(options) {
+        var controller = ("AbortController" in window) ? new AbortController() : null;
+        var timer = controller ? setTimeout(function () { controller.abort(); }, 20000) : null;
+        if (controller) options.signal = controller.signal;
+        return fetch(API_URL, options).then(function (res) {
+          if (timer) clearTimeout(timer);
+          return res.text().then(function (text) {
+            var data;
+            try { data = JSON.parse(text); }
+            catch (e) { throw new Error("資料庫回傳的內容無法讀取，請確認 Apps Script 部署設定。"); }
+            if (!data || data.ok !== true) {
+              throw new Error((data && data.error) ? data.error : "操作失敗，請再試一次。");
+            }
+            return data;
+          });
+        }, function (err) {
+          if (timer) clearTimeout(timer);
+          if (err && err.name === "AbortError") throw new Error("連線逾時，請檢查網路後再試一次。");
+          throw new Error("無法連上資料庫，請檢查網路後再試一次。");
+        });
+      }
+
+      function apiGet() { return apiFetch({ method: "GET" }); }
+
+      function apiPost(payload) {
+        // 用 text/plain 避免 CORS preflight，Apps Script 端再自行解析 JSON
+        return apiFetch({
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+      }
+
+      function applyState(newState) {
+        if (newState && Array.isArray(newState.doctors) && Array.isArray(newState.loans)) {
+          state = { doctors: newState.doctors.slice(), loans: newState.loans.slice() };
+        }
+        render();
+      }
+
+      function loadData() {
+        if (!isConfigured()) {
+          connected = false;
+          $("loading").hidden = true;
+          $("content").hidden = false;
+          setStatus("bad", "尚未連接資料庫");
+          showBanner("尚未連接資料庫",
+            "完成 Google 試算表設定、把 Apps Script 網址貼進來之後，這裡會顯示大家共用的借還紀錄。在連接之前，登記功能暫時停用。");
+          render();
+          return Promise.resolve();
+        }
+        $("loading").hidden = false;
+        $("content").hidden = true;
+        setStatus("", "載入中…");
+        hideBanner();
+        return apiGet().then(function (data) {
+          connected = true;
+          $("loading").hidden = true;
+          $("content").hidden = false;
+          setStatus("ok", "已連接共用紀錄");
+          applyState(data.state);
+        }).catch(function (err) {
+          connected = false;
+          $("loading").hidden = true;
+          $("content").hidden = false;
+          setStatus("bad", "尚未連接資料庫");
+          showBanner("尚未連接資料庫", err.message + " 紀錄以試算表為準，連上之前請先不要用這頁登記。");
+          render();
+        });
+      }
+
+      /* ---------------- 畫面狀態 ---------------- */
+
+      function setStatus(kind, text) {
+        $("statusbar").className = "statusbar" + (kind ? " " + kind : "");
+        $("status-text").textContent = text;
+      }
+      function showBanner(title, text) {
+        $("banner-title").textContent = title;
+        $("banner-text").textContent = text;
+        $("banner").hidden = false;
+      }
+      function hideBanner() { $("banner").hidden = true; }
+
+      var toastTimer = null;
+      function showToast(kind, text) {
+        var el = $("toast");
+        el.className = "toast " + kind;
+        el.textContent = text;
+        el.hidden = false;
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { el.hidden = true; }, 5000);
+      }
+
+      function switchTab(tab) {
+        currentTab = tab;
+        ["borrow", "active", "returned", "doctors"].forEach(function (t) {
+          $("tab-" + t).setAttribute("aria-selected", t === tab ? "true" : "false");
+          $("panel-" + t).hidden = t !== tab;
+        });
+        window.scrollTo(0, 0);
+      }
+
+      /* ---------------- 工具 ---------------- */
+
+      function esc(s) {
+        return String(s == null ? "" : s)
+          .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+      }
+
+      // 病人姓名隱匿：王小明 -> 王○明、王明 -> 王○
+      function maskName(name) {
+        var chars = Array.from(String(name || "").trim());
+        if (chars.length === 0) return "";
+        if (chars.length === 1) return "○";
+        if (chars.length === 2) return chars[0] + "○";
+        var middle = "";
+        for (var i = 0; i < chars.length - 2; i++) middle += "○";
+        return chars[0] + middle + chars[chars.length - 1];
+      }
+
+      function fmtTime(ts) {
+        if (!ts) return "";
+        var d = new Date(Number(ts));
+        if (isNaN(d.getTime())) return "";
+        var pad = function (n) { return (n < 10 ? "0" : "") + n; };
+        return d.getFullYear() + "/" + pad(d.getMonth() + 1) + "/" + pad(d.getDate()) +
+               " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+      }
+
+      function daysOut(ts) {
+        var diff = Date.now() - Number(ts);
+        if (!(diff >= 0)) return "";
+        var days = Math.floor(diff / 86400000);
+        return days === 0 ? "今天借出" : "已借 " + days + " 天";
+      }
+
+      function activeLoans() {
+        return state.loans.filter(function (l) { return !l.returnedAt; })
+          .sort(function (a, b) { return Number(b.borrowedAt) - Number(a.borrowedAt); });
+      }
+      function returnedLoans() {
+        return state.loans.filter(function (l) { return !!l.returnedAt; })
+          .sort(function (a, b) { return Number(b.returnedAt) - Number(a.returnedAt); });
+      }
+
+      function matches(loan, q) {
+        if (!q) return true;
+        var hay = [loan.number, loan.doctor, loan.patientMasked, loan.borrower, loan.relation, loan.phone]
+          .join(" ").toLowerCase();
+        return q.toLowerCase().split(/\s+/).every(function (part) { return hay.indexOf(part) !== -1; });
+      }
+
+      /* ---------------- 渲染 ---------------- */
+
+      function render() {
+        renderDoctorOptions();
+        renderActive();
+        renderReturned();
+        renderDoctors();
+        var n = activeLoans().length;
+        var badge = $("active-badge");
+        badge.textContent = n;
+        badge.hidden = n === 0;
+        $("borrow-submit").disabled = !connected || busy;
+        $("add-doctor-btn").disabled = !connected || busy;
+        $("new-doctor").disabled = !connected || busy;
+      }
+
+      function renderDoctorOptions() {
+        var sel = $("f-doctor");
+        var current = sel.value;
+        var html = '<option value="">請選擇</option>';
+        state.doctors.forEach(function (name) {
+          html += '<option value="' + esc(name) + '">' + esc(name) + "</option>";
+        });
+        sel.innerHTML = html;
+        if (current && state.doctors.indexOf(current) !== -1) sel.value = current;
+      }
+
+      function loanCard(loan, isActive) {
+        var key = loan.doctor + "|" + loan.number + "|" + loan.borrowedAt;
+        var html = '<article class="loan' + (isActive && justAddedKey === key ? " just-added" : "") + '">';
+        html += '<div class="loan-top"><span class="loan-number">' + esc(loan.number) + "</span>" +
+                '<span class="chip">' + esc(loan.doctor) + "</span></div>";
+        html += '<div class="loan-meta"><span class="muted">病人</span> ' + esc(loan.patientMasked) +
+                '　<span class="muted">借用人</span> ' + esc(loan.borrower) +
+                (loan.relation ? "（" + esc(loan.relation) + "）" : "") + "</div>";
+        if (loan.phone) {
+          html += '<div><a class="phone-link" href="tel:' + esc(String(loan.phone).replace(/[^0-9+]/g, "")) + '">' +
+                  "☎ " + esc(loan.phone) + "</a></div>";
+        }
+        html += '<div class="loan-time">借出 ' + esc(fmtTime(loan.borrowedAt));
+        if (isActive) {
+          var d = daysOut(loan.borrowedAt);
+          if (d) html += " · " + d;
+        } else {
+          html += " · 歸還 " + esc(fmtTime(loan.returnedAt));
+        }
+        html += "</div>";
+
+        if (isActive) {
+          if (confirmReturnId === loan.id) {
+            html += '<div class="confirm-row">' +
+              '<button type="button" class="confirm-yes" data-return-confirm="' + esc(loan.id) + '"' + (busy ? " disabled" : "") + ">確認歸還</button>" +
+              '<button type="button" class="confirm-no" data-return-cancel="1">取消</button></div>';
+          } else {
+            html += '<button type="button" class="return-btn" data-return="' + esc(loan.id) + '"' +
+                    (!connected || busy ? " disabled" : "") + ">歸還</button>";
+          }
+        }
+        html += "</article>";
+        return html;
+      }
+
+      function renderActive() {
+        var q = $("search-active").value.trim();
+        var all = activeLoans();
+        var list = all.filter(function (l) { return matches(l, q); });
+        $("active-count").textContent = q
+          ? "符合 " + list.length + " 筆（借出中共 " + all.length + " 台）"
+          : "目前借出中共 " + all.length + " 台";
+        if (list.length === 0) {
+          $("active-list").innerHTML = '<div class="empty"><span class="big">' +
+            (q ? "查不到符合的紀錄" : "目前沒有借出中的助行器") + "</span>" +
+            (q ? "換個關鍵字再查一次。" : "登記借出後會出現在這裡。") + "</div>";
+          return;
+        }
+        $("active-list").innerHTML = list.map(function (l) { return loanCard(l, true); }).join("");
+      }
+
+      function renderReturned() {
+        var q = $("search-returned").value.trim();
+        var all = returnedLoans();
+        var list = all.filter(function (l) { return matches(l, q); });
+        $("returned-count").textContent = q
+          ? "符合 " + list.length + " 筆（已歸還共 " + all.length + " 筆）"
+          : "已歸還共 " + all.length + " 筆";
+        if (list.length === 0) {
+          $("returned-list").innerHTML = '<div class="empty"><span class="big">' +
+            (q ? "查不到符合的紀錄" : "還沒有歸還紀錄") + "</span>" +
+            (q ? "換個關鍵字再查一次。" : "歸還後的紀錄會保留在這裡。") + "</div>";
+          return;
+        }
+        $("returned-list").innerHTML = list.map(function (l) { return loanCard(l, false); }).join("");
+      }
+
+      function renderDoctors() {
+        var active = activeLoans();
+        if (state.doctors.length === 0) {
+          $("doctor-list").innerHTML = '<div class="empty"><span class="big">名單是空的</span>在下方新增第一位醫師。</div>';
+          return;
+        }
+        $("doctor-list").innerHTML = state.doctors.map(function (name) {
+          var out = active.filter(function (l) { return l.doctor === name; }).length;
+          if (confirmRemoveDoctor === name) {
+            return '<div class="doctor-row"><div class="doctor-confirm">' +
+              "<p>確定要移除「" + esc(name) + "」嗎？" +
+              (out > 0 ? "這位醫師目前有 " + out + " 台借出中，紀錄會保留、仍可歸還。" : "") + "</p>" +
+              '<div class="confirm-row" style="margin-top:0">' +
+              '<button type="button" class="confirm-yes" data-doctor-remove-confirm="' + esc(name) + '"' + (busy ? " disabled" : "") + ">確認移除</button>" +
+              '<button type="button" class="confirm-no" data-doctor-remove-cancel="1">取消</button></div></div></div>';
+          }
+          return '<div class="doctor-row"><div class="doctor-name">' + esc(name) +
+            (out > 0 ? ' <span class="doctor-sub">借出中 ' + out + " 台</span>" : "") + "</div>" +
+            '<button type="button" class="remove-btn" data-doctor-remove="' + esc(name) + '"' +
+            (!connected || busy ? " disabled" : "") + ">移除</button></div>";
+        }).join("");
+      }
+
+      /* ---------------- 操作 ---------------- */
+
+      function setBusy(v) { busy = v; render(); }
+
+      function showFormError(text) {
+        var el = $("form-error");
+        el.textContent = text;
+        el.hidden = !text;
+      }
+
+      function markInvalid(id, bad) { $(id).classList.toggle("invalid", !!bad); }
+
+      $("borrow-form").addEventListener("submit", function (e) {
+        e.preventDefault();
+        if (busy) return;
+        showFormError("");
+        if (!connected) { showFormError("尚未連接資料庫，連上之後才能登記。"); return; }
+
+        var doctor = $("f-doctor").value;
+        var number = $("f-number").value.trim();
+        var patient = $("f-patient").value.trim();
+        var borrower = $("f-borrower").value.trim();
+        var relation = $("f-relation").value;
+        var phone = $("f-phone").value.trim();
+
+        var missing = [];
+        markInvalid("f-doctor", !doctor);   if (!doctor) missing.push("主治醫師");
+        markInvalid("f-number", !number);   if (!number) missing.push("助行器編號");
+        markInvalid("f-patient", !patient); if (!patient) missing.push("病人姓名");
+        markInvalid("f-borrower", !borrower); if (!borrower) missing.push("借用人姓名");
+        markInvalid("f-relation", !relation); if (!relation) missing.push("稱謂");
+        markInvalid("f-phone", !phone);     if (!phone) missing.push("聯絡電話");
+        if (missing.length) {
+          showFormError("還有欄位沒填：" + missing.join("、") + "。");
+          return;
+        }
+
+        // 先在本機擋一次重複編號，試算表端也會再檢查一次
+        var dup = activeLoans().filter(function (l) {
+          return String(l.number).trim().toLowerCase() === number.toLowerCase();
+        })[0];
+        if (dup) {
+          markInvalid("f-number", true);
+          showFormError("編號「" + number + "」還沒歸還，目前是" + dup.doctor + "醫師的病人（" +
+                        dup.patientMasked + "）借走的，請確認編號有沒有填錯。");
+          return;
+        }
+
+        var payload = {
+          action: "borrow",
+          doctor: doctor,
+          number: number,
+          patientMasked: maskName(patient),
+          borrower: borrower,
+          relation: relation,
+          phone: phone
+        };
+
+        setBusy(true);
+        $("borrow-submit").textContent = "登記中…";
+        apiPost(payload).then(function (data) {
+          setBusy(false);
+          $("borrow-submit").textContent = "登記借出";
+          // 找出剛新增的那筆來標示
+          var added = null;
+          if (data.state && Array.isArray(data.state.loans)) {
+            added = data.state.loans.filter(function (l) {
+              return !l.returnedAt && String(l.number).trim() === number && l.doctor === doctor;
+            }).sort(function (a, b) { return Number(b.borrowedAt) - Number(a.borrowedAt); })[0];
+          }
+          justAddedKey = added ? (added.doctor + "|" + added.number + "|" + added.borrowedAt) : null;
+          applyState(data.state);
+          $("borrow-form").reset();
+          ["f-doctor","f-number","f-patient","f-borrower","f-relation","f-phone"].forEach(function (id) { markInvalid(id, false); });
+          showFormError("");
+          showToast("ok", "已登記借出：編號 " + number + "（" + doctor + "）");
+          switchTab("active");
+        }).catch(function (err) {
+          setBusy(false);
+          $("borrow-submit").textContent = "登記借出";
+          showFormError(err.message);
+        });
+      });
+
+      // 歸還（兩段確認）與醫師移除：用事件委派處理清單按鈕
+      document.addEventListener("click", function (e) {
+        var t = e.target.closest ? e.target.closest("button") : null;
+        if (!t) return;
+
+        if (t.hasAttribute("data-return")) {
+          confirmReturnId = t.getAttribute("data-return");
+          render();
+          return;
+        }
+        if (t.hasAttribute("data-return-cancel")) {
+          confirmReturnId = null;
+          render();
+          return;
+        }
+        if (t.hasAttribute("data-return-confirm")) {
+          if (busy) return;
+          var id = t.getAttribute("data-return-confirm");
+          var loan = state.loans.filter(function (l) { return String(l.id) === String(id); })[0];
+          setBusy(true);
+          apiPost({ action: "return", id: loan ? loan.id : id }).then(function (data) {
+            confirmReturnId = null;
+            justAddedKey = null;
+            setBusy(false);
+            applyState(data.state);
+            showToast("ok", "已歸還：編號 " + (loan ? loan.number : "") + (loan ? "（" + loan.doctor + "）" : ""));
+          }).catch(function (err) {
+            setBusy(false);
+            showToast("err", err.message);
+          });
+          return;
+        }
+        if (t.hasAttribute("data-doctor-remove")) {
+          confirmRemoveDoctor = t.getAttribute("data-doctor-remove");
+          render();
+          return;
+        }
+        if (t.hasAttribute("data-doctor-remove-cancel")) {
+          confirmRemoveDoctor = null;
+          render();
+          return;
+        }
+        if (t.hasAttribute("data-doctor-remove-confirm")) {
+          if (busy) return;
+          var name = t.getAttribute("data-doctor-remove-confirm");
+          setBusy(true);
+          apiPost({ action: "removeDoctor", name: name }).then(function (data) {
+            confirmRemoveDoctor = null;
+            setBusy(false);
+            applyState(data.state);
+            showToast("ok", "已移除醫師：" + name);
+          }).catch(function (err) {
+            setBusy(false);
+            showToast("err", err.message);
+          });
+          return;
+        }
+      });
+
+      $("add-doctor-form").addEventListener("submit", function (e) {
+        e.preventDefault();
+        if (busy) return;
+        var name = $("new-doctor").value.trim();
+        if (!name) { markInvalid("new-doctor", true); return; }
+        markInvalid("new-doctor", false);
+        if (state.doctors.indexOf(name) !== -1) {
+          showToast("err", "「" + name + "」已經在名單裡了。");
+          return;
+        }
+        setBusy(true);
+        apiPost({ action: "addDoctor", name: name }).then(function (data) {
+          setBusy(false);
+          $("new-doctor").value = "";
+          applyState(data.state);
+          showToast("ok", "已新增醫師：" + name);
+        }).catch(function (err) {
+          setBusy(false);
+          showToast("err", err.message);
+        });
+      });
+
+      /* ---------------- 綁定 ---------------- */
+
+      document.querySelectorAll(".tab").forEach(function (btn) {
+        btn.addEventListener("click", function () { switchTab(btn.getAttribute("data-tab")); });
+      });
+      $("search-active").addEventListener("input", renderActive);
+      $("search-returned").addEventListener("input", renderReturned);
+      $("refresh-btn").addEventListener("click", function () { if (!busy) loadData(); });
+      $("banner-retry").addEventListener("click", function () { if (!busy) loadData(); });
+      ["f-doctor","f-number","f-patient","f-borrower","f-relation","f-phone"].forEach(function (id) {
+        $(id).addEventListener("input", function () { markInvalid(id, false); });
+        $(id).addEventListener("change", function () { markInvalid(id, false); });
+      });
+
+      loadData();
+    </script>
+  </body>
+</html>
