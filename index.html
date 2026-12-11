@@ -51,7 +51,7 @@
 
       .wrap { max-width: 640px; margin: 0 auto; padding: 0 14px 44px; }
 
-      /* ---------- 病房標題列（黃區） ---------- */
+      /* ---------- 病房標題列 ---------- */
       .ward-bar {
         margin: 14px 0 16px;
         padding: 18px 20px;
@@ -247,33 +247,120 @@
       }
       .section-note { color: var(--muted); font-size: 15px; margin: 16px 4px 0; }
 
+      /* ---------- Icon ---------- */
+      .icon {
+        width: 20px; height: 20px; flex: none;
+        fill: none; stroke: currentColor; stroke-width: 2;
+        stroke-linecap: round; stroke-linejoin: round;
+      }
+      .ward-bar { display: flex; align-items: center; gap: 16px; }
+      .ward-icon {
+        width: 58px; height: 58px; flex: none; border-radius: 18px;
+        background: rgba(255, 255, 255, .45);
+        display: flex; align-items: center; justify-content: center;
+      }
+      .ward-icon .icon { width: 36px; height: 36px; stroke-width: 1.8; }
+      .tab { flex-direction: column; gap: 3px; min-height: 68px; padding: 9px 2px 8px; position: relative; font-size: 15.5px; }
+      .tab .icon { width: 24px; height: 24px; }
+      .badge {
+        position: absolute; top: 5px; right: 6px;
+        min-width: 22px; height: 22px; line-height: 22px; font-size: 13px; padding: 0 6px;
+      }
+      label { display: flex; align-items: center; gap: 9px; }
+      .label-icon {
+        width: 30px; height: 30px; flex: none; border-radius: 10px;
+        background: var(--primary-soft); color: var(--accent-ink);
+        display: inline-flex; align-items: center; justify-content: center;
+      }
+      .label-icon .icon { width: 18px; height: 18px; }
+      .primary-btn, .return-btn, .confirm-yes, .confirm-no, .add-btn {
+        display: flex; align-items: center; justify-content: center; gap: 9px;
+      }
+      .refresh-btn { display: inline-flex; align-items: center; gap: 7px; }
+      .refresh-btn .icon { width: 17px; height: 17px; }
+      .banner strong { display: flex; align-items: center; gap: 8px; }
+      .toast { display: flex; align-items: center; gap: 10px; }
+      .search { position: relative; }
+      .search > .icon {
+        position: absolute; left: 16px; top: 50%; transform: translateY(-50%);
+        color: var(--muted); pointer-events: none;
+      }
+      .search input { padding-left: 48px; }
+      .chip { display: inline-flex; align-items: center; gap: 6px; }
+      .chip .icon { width: 16px; height: 16px; }
+      .loan-meta { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+      .meta-item { display: inline-flex; align-items: center; gap: 6px; }
+      .meta-item .icon { width: 17px; height: 17px; color: var(--accent-ink); }
+      .loan-time { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+      .loan-time .icon { width: 15px; height: 15px; }
+      .phone-link .icon { width: 19px; height: 19px; }
+      .doctor-name { display: flex; align-items: center; gap: 11px; }
+      .doctor-icon {
+        width: 38px; height: 38px; flex: none; border-radius: 12px;
+        background: var(--primary-soft); color: var(--accent-ink);
+        display: inline-flex; align-items: center; justify-content: center;
+      }
+      .doctor-icon .icon { width: 21px; height: 21px; }
+      .remove-btn { display: inline-flex; align-items: center; gap: 6px; }
+      .remove-btn .icon { width: 16px; height: 16px; }
+      .empty-icon {
+        width: 66px; height: 66px; margin: 0 auto 14px; border-radius: 50%;
+        background: var(--primary-soft); color: var(--accent-ink);
+        display: flex; align-items: center; justify-content: center;
+      }
+      .empty-icon .icon { width: 33px; height: 33px; stroke-width: 1.8; }
+
       [hidden] { display: none !important; }
     </style>
   </head>
   <body>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <defs>
+        <symbol id="i-walker" viewBox="0 0 24 24"><path d="M6 3.5v15M18 3.5v15M3.8 3.5h4.4M15.8 3.5h4.4M6 8h12M6 14.5h12"/><circle cx="6" cy="20.6" r="1.7"/><circle cx="18" cy="20.6" r="1.7"/></symbol>
+        <symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="5" y="4.5" width="14" height="17" rx="2.5"/><path d="M9 2.8h6v3.4H9z"/><path d="m9.2 14.6 2 2 3.8-4.2"/></symbol>
+        <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5.2l3.2 2"/></symbol>
+        <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8.4 12.6 2.5 2.5 4.9-5.6"/></symbol>
+        <symbol id="i-stethoscope" viewBox="0 0 24 24"><path d="M6 3v5a4 4 0 0 0 8 0V3"/><path d="M4.2 3H6M14 3h1.8"/><path d="M10 12v2.5a5 5 0 0 0 5.6 5"/><circle cx="18.2" cy="16.8" r="2.6"/></symbol>
+        <symbol id="i-hash" viewBox="0 0 24 24"><path d="M9.5 3.5 7.5 20.5M16.5 3.5l-2 17M4 8.5h17M3 15.5h17"/></symbol>
+        <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.8-3.6 3.8-5.5 7.5-5.5s6.7 1.9 7.5 5.5"/></symbol>
+        <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.8 20c.7-3.2 3.1-4.8 6.2-4.8s5.5 1.6 6.2 4.8"/><path d="M15.5 5.4a3.5 3.5 0 0 1 0 6.2M17.8 15.6c1.9.6 3.1 2 3.5 4.4"/></symbol>
+        <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.3S4 15.4 4 9.9A4.4 4.4 0 0 1 12 7a4.4 4.4 0 0 1 8 2.9c0 5.5-8 10.4-8 10.4Z"/></symbol>
+        <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5.2 3.8h3.6l1.7 4.6-2.3 1.7a12.5 12.5 0 0 0 5.7 5.7l1.7-2.3 4.6 1.7v3.6a2 2 0 0 1-2.1 2A16.5 16.5 0 0 1 3.2 5.9a2 2 0 0 1 2-2.1Z"/></symbol>
+        <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.6-4.6"/></symbol>
+        <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20.5 12a8.5 8.5 0 1 1-2.5-6"/><path d="M20.8 3.2v5.3h-5.3"/></symbol>
+        <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14.5 4.5 10 9 5.5"/><path d="M4.5 10H14a5.5 5.5 0 0 1 0 11h-3"/></symbol>
+        <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+        <symbol id="i-check" viewBox="0 0 24 24"><path d="m4.8 12.8 4.7 4.7L19.2 7"/></symbol>
+        <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+        <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.8 21.5 20h-19Z"/><path d="M12 10v4.2"/><path d="M12 17.2h.01"/></symbol>
+      </defs>
+    </svg>
     <div class="wrap">
       <header class="ward-bar">
-        <div class="ward-tag">A183 骨科病房 · 黃區</div>
-        <h1>助行器借還登記</h1>
+        <div class="ward-icon"><svg class="icon" aria-hidden="true"><use href="#i-walker"/></svg></div>
+        <div>
+          <div class="ward-tag">A183 骨科病房</div>
+          <h1>助行器借還登記</h1>
+        </div>
       </header>
 
       <nav class="tabs" role="tablist" aria-label="功能分頁">
-        <button class="tab" role="tab" id="tab-borrow" aria-selected="true" data-tab="borrow">登記借出</button>
-        <button class="tab" role="tab" id="tab-active" aria-selected="false" data-tab="active">借出中<span class="badge" id="active-badge" hidden>0</span></button>
-        <button class="tab" role="tab" id="tab-returned" aria-selected="false" data-tab="returned">已歸還</button>
-        <button class="tab" role="tab" id="tab-doctors" aria-selected="false" data-tab="doctors">醫師名單</button>
+        <button class="tab" role="tab" id="tab-borrow" aria-selected="true" data-tab="borrow"><svg class="icon" aria-hidden="true"><use href="#i-clipboard"/></svg>登記借出</button>
+        <button class="tab" role="tab" id="tab-active" aria-selected="false" data-tab="active"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>借出中<span class="badge" id="active-badge" hidden>0</span></button>
+        <button class="tab" role="tab" id="tab-returned" aria-selected="false" data-tab="returned"><svg class="icon" aria-hidden="true"><use href="#i-check-circle"/></svg>已歸還</button>
+        <button class="tab" role="tab" id="tab-doctors" aria-selected="false" data-tab="doctors"><svg class="icon" aria-hidden="true"><use href="#i-stethoscope"/></svg>醫師名單</button>
       </nav>
 
       <div class="statusbar" id="statusbar">
         <span class="dot" aria-hidden="true"></span>
         <span class="grow" id="status-text">載入中…</span>
-        <button class="refresh-btn" id="refresh-btn" type="button">重新整理</button>
+        <button class="refresh-btn" id="refresh-btn" type="button"><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg>重新整理</button>
       </div>
 
       <div class="banner" id="banner" hidden>
-        <strong id="banner-title">尚未連接資料庫</strong>
+        <strong><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg><span id="banner-title">尚未連接資料庫</span></strong>
         <p id="banner-text"></p>
-        <button class="refresh-btn" id="banner-retry" type="button">重新連線</button>
+        <button class="refresh-btn" id="banner-retry" type="button"><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg>重新連線</button>
       </div>
 
       <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
@@ -288,26 +375,26 @@
         <section id="panel-borrow" role="tabpanel" aria-labelledby="tab-borrow">
           <form class="card" id="borrow-form" novalidate>
             <div class="field">
-              <label for="f-doctor">主治醫師</label>
+              <label for="f-doctor"><span class="label-icon"><svg class="icon" aria-hidden="true"><use href="#i-stethoscope"/></svg></span>主治醫師</label>
               <select id="f-doctor" required></select>
             </div>
             <div class="field">
-              <label for="f-number">助行器編號</label>
+              <label for="f-number"><span class="label-icon"><svg class="icon" aria-hidden="true"><use href="#i-hash"/></svg></span>助行器編號</label>
               <input type="text" id="f-number" autocomplete="off" autocapitalize="characters" required />
               <div class="hint">照助行器上寫的編號填寫。</div>
             </div>
             <div class="field">
-              <label for="f-patient">病人姓名</label>
+              <label for="f-patient"><span class="label-icon"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg></span>病人姓名</label>
               <input type="text" id="f-patient" autocomplete="off" required />
               <div class="hint">送出後只保存隱匿形式（王○明），不保存完整姓名。</div>
             </div>
             <div class="row2">
               <div class="field">
-                <label for="f-borrower">借用人姓名</label>
+                <label for="f-borrower"><span class="label-icon"><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg></span>借用人姓名</label>
                 <input type="text" id="f-borrower" autocomplete="off" required />
               </div>
               <div class="field">
-                <label for="f-relation">稱謂</label>
+                <label for="f-relation"><span class="label-icon"><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg></span>稱謂</label>
                 <select id="f-relation" required>
                   <option value="">請選擇</option>
                   <option>本人</option>
@@ -323,17 +410,18 @@
               </div>
             </div>
             <div class="field">
-              <label for="f-phone">聯絡電話</label>
+              <label for="f-phone"><span class="label-icon"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg></span>聯絡電話</label>
               <input type="tel" id="f-phone" autocomplete="off" inputmode="tel" required />
             </div>
             <div class="form-error" id="form-error" role="alert" hidden></div>
-            <button class="primary-btn" id="borrow-submit" type="submit">登記借出</button>
+            <button class="primary-btn" id="borrow-submit" type="submit"><svg class="icon" aria-hidden="true"><use href="#i-clipboard"/></svg><span id="borrow-submit-text">登記借出</span></button>
           </form>
         </section>
 
         <!-- 借出中 -->
         <section id="panel-active" role="tabpanel" aria-labelledby="tab-active" hidden>
           <div class="search">
+            <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
             <input type="text" id="search-active" autocomplete="off" aria-label="搜尋借出中" placeholder="搜尋編號、醫師、姓名、電話" />
           </div>
           <p class="count-line" id="active-count"></p>
@@ -343,6 +431,7 @@
         <!-- 已歸還 -->
         <section id="panel-returned" role="tabpanel" aria-labelledby="tab-returned" hidden>
           <div class="search">
+            <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
             <input type="text" id="search-returned" autocomplete="off" aria-label="搜尋已歸還" placeholder="搜尋編號、醫師、姓名、電話" />
           </div>
           <p class="count-line" id="returned-count"></p>
@@ -354,7 +443,7 @@
           <div id="doctor-list"></div>
           <form class="add-doctor" id="add-doctor-form">
             <input type="text" id="new-doctor" autocomplete="off" aria-label="新醫師姓名" />
-            <button class="add-btn" id="add-doctor-btn" type="submit">新增醫師</button>
+            <button class="add-btn" id="add-doctor-btn" type="submit"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>新增醫師</button>
           </form>
           <p class="section-note">移除醫師後，新登記的下拉選單就不會再出現這位醫師；已經登記的借還紀錄不受影響。</p>
         </section>
@@ -378,6 +467,10 @@
       var justAddedKey = null;      // 剛登記成功的那筆，用來在清單中標示
 
       var $ = function (id) { return document.getElementById(id); };
+
+      function ICON(name) {
+        return '<svg class="icon" aria-hidden="true"><use href="#i-' + name + '"/></svg>';
+      }
 
       function isConfigured() {
         return API_URL && API_URL.indexOf("PASTE_") !== 0 && /^https?:\/\//.test(API_URL);
@@ -473,7 +566,7 @@
       function showToast(kind, text) {
         var el = $("toast");
         el.className = "toast " + kind;
-        el.textContent = text;
+        el.innerHTML = ICON(kind === "ok" ? "check-circle" : "alert") + "<span>" + esc(text) + "</span>";
         el.hidden = false;
         if (toastTimer) clearTimeout(toastTimer);
         toastTimer = setTimeout(function () { el.hidden = true; }, 5000);
@@ -570,31 +663,32 @@
         var key = loan.doctor + "|" + loan.number + "|" + loan.borrowedAt;
         var html = '<article class="loan' + (isActive && justAddedKey === key ? " just-added" : "") + '">';
         html += '<div class="loan-top"><span class="loan-number">' + esc(loan.number) + "</span>" +
-                '<span class="chip">' + esc(loan.doctor) + "</span></div>";
-        html += '<div class="loan-meta"><span class="muted">病人</span> ' + esc(loan.patientMasked) +
-                '　<span class="muted">借用人</span> ' + esc(loan.borrower) +
-                (loan.relation ? "（" + esc(loan.relation) + "）" : "") + "</div>";
+                '<span class="chip">' + ICON("stethoscope") + esc(loan.doctor) + "</span></div>";
+        html += '<div class="loan-meta">' +
+                '<span class="meta-item">' + ICON("user") + '<span class="muted">病人</span> ' + esc(loan.patientMasked) + "</span>" +
+                '<span class="meta-item">' + ICON("users") + '<span class="muted">借用人</span> ' + esc(loan.borrower) +
+                (loan.relation ? "（" + esc(loan.relation) + "）" : "") + "</span></div>";
         if (loan.phone) {
           html += '<div><a class="phone-link" href="tel:' + esc(String(loan.phone).replace(/[^0-9+]/g, "")) + '">' +
-                  "☎ " + esc(loan.phone) + "</a></div>";
+                  ICON("phone") + esc(loan.phone) + "</a></div>";
         }
-        html += '<div class="loan-time">借出 ' + esc(fmtTime(loan.borrowedAt));
+        html += '<div class="loan-time">' + ICON("clock") + "<span>借出 " + esc(fmtTime(loan.borrowedAt));
         if (isActive) {
           var d = daysOut(loan.borrowedAt);
           if (d) html += " · " + d;
         } else {
           html += " · 歸還 " + esc(fmtTime(loan.returnedAt));
         }
-        html += "</div>";
+        html += "</span></div>";
 
         if (isActive) {
           if (confirmReturnId === loan.id) {
             html += '<div class="confirm-row">' +
-              '<button type="button" class="confirm-yes" data-return-confirm="' + esc(loan.id) + '"' + (busy ? " disabled" : "") + ">確認歸還</button>" +
-              '<button type="button" class="confirm-no" data-return-cancel="1">取消</button></div>';
+              '<button type="button" class="confirm-yes" data-return-confirm="' + esc(loan.id) + '"' + (busy ? " disabled" : "") + ">" + ICON("check") + "確認歸還</button>" +
+              '<button type="button" class="confirm-no" data-return-cancel="1">' + ICON("x") + "取消</button></div>";
           } else {
             html += '<button type="button" class="return-btn" data-return="' + esc(loan.id) + '"' +
-                    (!connected || busy ? " disabled" : "") + ">歸還</button>";
+                    (!connected || busy ? " disabled" : "") + ">" + ICON("undo") + "歸還</button>";
           }
         }
         html += "</article>";
@@ -609,7 +703,7 @@
           ? "符合 " + list.length + " 筆（借出中共 " + all.length + " 台）"
           : "目前借出中共 " + all.length + " 台";
         if (list.length === 0) {
-          $("active-list").innerHTML = '<div class="empty"><span class="big">' +
+          $("active-list").innerHTML = '<div class="empty"><div class="empty-icon">' + ICON(q ? "search" : "walker") + '</div><span class="big">' +
             (q ? "查不到符合的紀錄" : "目前沒有借出中的助行器") + "</span>" +
             (q ? "換個關鍵字再查一次。" : "登記借出後會出現在這裡。") + "</div>";
           return;
@@ -625,7 +719,7 @@
           ? "符合 " + list.length + " 筆（已歸還共 " + all.length + " 筆）"
           : "已歸還共 " + all.length + " 筆";
         if (list.length === 0) {
-          $("returned-list").innerHTML = '<div class="empty"><span class="big">' +
+          $("returned-list").innerHTML = '<div class="empty"><div class="empty-icon">' + ICON(q ? "search" : "check-circle") + '</div><span class="big">' +
             (q ? "查不到符合的紀錄" : "還沒有歸還紀錄") + "</span>" +
             (q ? "換個關鍵字再查一次。" : "歸還後的紀錄會保留在這裡。") + "</div>";
           return;
@@ -636,7 +730,7 @@
       function renderDoctors() {
         var active = activeLoans();
         if (state.doctors.length === 0) {
-          $("doctor-list").innerHTML = '<div class="empty"><span class="big">名單是空的</span>在下方新增第一位醫師。</div>';
+          $("doctor-list").innerHTML = '<div class="empty"><div class="empty-icon">' + ICON("stethoscope") + '</div><span class="big">名單是空的</span>在下方新增第一位醫師。</div>';
           return;
         }
         $("doctor-list").innerHTML = state.doctors.map(function (name) {
@@ -646,13 +740,13 @@
               "<p>確定要移除「" + esc(name) + "」嗎？" +
               (out > 0 ? "這位醫師目前有 " + out + " 台借出中，紀錄會保留、仍可歸還。" : "") + "</p>" +
               '<div class="confirm-row" style="margin-top:0">' +
-              '<button type="button" class="confirm-yes" data-doctor-remove-confirm="' + esc(name) + '"' + (busy ? " disabled" : "") + ">確認移除</button>" +
-              '<button type="button" class="confirm-no" data-doctor-remove-cancel="1">取消</button></div></div></div>';
+              '<button type="button" class="confirm-yes" data-doctor-remove-confirm="' + esc(name) + '"' + (busy ? " disabled" : "") + ">" + ICON("check") + "確認移除</button>" +
+              '<button type="button" class="confirm-no" data-doctor-remove-cancel="1">' + ICON("x") + "取消</button></div></div></div>";
           }
-          return '<div class="doctor-row"><div class="doctor-name">' + esc(name) +
+          return '<div class="doctor-row"><div class="doctor-name"><span class="doctor-icon">' + ICON("stethoscope") + "</span>" + esc(name) +
             (out > 0 ? ' <span class="doctor-sub">借出中 ' + out + " 台</span>" : "") + "</div>" +
             '<button type="button" class="remove-btn" data-doctor-remove="' + esc(name) + '"' +
-            (!connected || busy ? " disabled" : "") + ">移除</button></div>";
+            (!connected || busy ? " disabled" : "") + ">" + ICON("x") + "移除</button></div>";
         }).join("");
       }
 
@@ -715,10 +809,10 @@
         };
 
         setBusy(true);
-        $("borrow-submit").textContent = "登記中…";
+        $("borrow-submit-text").textContent = "登記中…";
         apiPost(payload).then(function (data) {
           setBusy(false);
-          $("borrow-submit").textContent = "登記借出";
+          $("borrow-submit-text").textContent = "登記借出";
           // 找出剛新增的那筆來標示
           var added = null;
           if (data.state && Array.isArray(data.state.loans)) {
@@ -735,7 +829,7 @@
           switchTab("active");
         }).catch(function (err) {
           setBusy(false);
-          $("borrow-submit").textContent = "登記借出";
+          $("borrow-submit-text").textContent = "登記借出";
           showFormError(err.message);
         });
       });
